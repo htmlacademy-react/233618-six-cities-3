@@ -6,7 +6,7 @@ import OfferHost from '../../components/offer-host/offer-host';
 import { reviews } from '../../mocks/reviews';
 import { offer } from '../../mocks/offer';
 import { getNearOffers } from '../../mocks/offers';
-import { calcRatingPercent } from '../../utils';
+import { calcRatingPercent } from '../../utils/common';
 
 type OfferScreenProprs = {
   header: JSX.Element;

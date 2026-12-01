@@ -4,7 +4,8 @@ import CitiesNoPlacesSection from '../../components/cities-no-places-section/cit
 import type { Offer, City } from '../../types/offers';
 import { useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../hooks';
-import { setCity } from '../../store/action';
+import { setCity, setSortingType } from '../../store/action';
+import { DEFAULT_SORTING_TYPE } from '../../const';
 import cn from 'classnames';
 
 type MainScreenProprs = {
@@ -26,6 +27,7 @@ function MainScreen({ header, offers }: MainScreenProprs) {
 
   const handleCityTabClick = (city: City['name']) => {
     dispatch(setCity(city));
+    dispatch(setSortingType(DEFAULT_SORTING_TYPE));
     setSelectedOffer({});
   };
 

@@ -1,6 +1,6 @@
 import { Offer } from '../../types/offers';
 import { Link } from 'react-router-dom';
-import { calcRatingPercent } from '../../utils';
+import { calcRatingPercent } from '../../utils/common';
 
 type PlaceCardProps = {
   offer: Offer;

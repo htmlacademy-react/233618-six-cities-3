@@ -1,4 +1,4 @@
 const calcRatingPercent = (rating: number) =>
-  ((Math.floor(rating) / 5) * 100).toString();
+  ((Math.round(rating) / 5) * 100).toString();
 
 export { calcRatingPercent };

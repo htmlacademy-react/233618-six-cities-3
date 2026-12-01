@@ -1,5 +1,5 @@
 import type { Review } from '../../types/reviews';
-import { calcRatingPercent } from '../../utils';
+import { calcRatingPercent } from '../../utils/common';
 import dayjs from 'dayjs';
 
 type ReviewsItemProps = {
