@@ -2,11 +2,7 @@ import HeaderNavigation from '../header-navigation/header-navigation';
 import Logo from '../logo/logo';
 import { useLocation } from 'react-router-dom';
 
-type HeaderProps = {
-  authorizationStatus: boolean;
-};
-
-function Header({ authorizationStatus }: HeaderProps) {
+function Header() {
   return (
     <header className="header">
       <div className="container">
@@ -14,9 +10,7 @@ function Header({ authorizationStatus }: HeaderProps) {
           <div className="header__left">
             <Logo />
           </div>
-          {useLocation().pathname !== '/login' && (
-            <HeaderNavigation authorizationStatus={authorizationStatus} />
-          )}
+          {useLocation().pathname !== '/login' && <HeaderNavigation />}
         </div>
       </div>
     </header>

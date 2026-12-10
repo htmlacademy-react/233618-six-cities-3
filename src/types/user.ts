@@ -4,4 +4,9 @@ type User = {
   isPro: boolean;
 };
 
-export type { User };
+type UserData = User & {
+  email: string;
+  token: string;
+};
+
+export type { User, UserData };

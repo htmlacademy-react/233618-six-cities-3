@@ -3,19 +3,63 @@ import PlacesList from '../../components/places-list/places-list';
 import Map from '../../components/map/map';
 import OfferGallery from '../../components/offer-gallery/offer-gallery';
 import OfferHost from '../../components/offer-host/offer-host';
-import { reviews } from '../../mocks/reviews';
-import { offer } from '../../mocks/offer';
-import { getNearOffers } from '../../mocks/offers';
+import LoadingScreen from '../loading-screen/loading-screen';
+import NotFoundScreen from '../not-found-screen/not-found-screen';
 import { calcRatingPercent } from '../../utils/common';
+import { useParams } from 'react-router-dom';
+import { api } from '../../store';
+import { useState, useEffect, useCallback } from 'react';
+import { APIRoute } from '../../const';
+import type { FullOffer, Offer } from '../../types/offers';
 
 type OfferScreenProprs = {
   header: JSX.Element;
 };
 
 function OfferScreen({ header }: OfferScreenProprs) {
+  const { id } = useParams();
+  const [offerNotFound, setOfferNotFound] = useState(false);
+  const [offer, setOffer] = useState<FullOffer | null>(null);
+  const [nearOffers, setNearOffers] = useState<Offer[]>([]);
+
+  const fetchOffer = useCallback(async () => {
+    try {
+      const { data } = await api.get<FullOffer>(`${APIRoute.Offers}/${id}`);
+      setOffer(data);
+    } catch {
+      setOfferNotFound(true);
+    }
+  }, [id]);
+
+  const fetchNearOffers = useCallback(async () => {
+    const { data } = await api.get<Offer[]>(`${APIRoute.Offers}/${id}/nearby`);
+    setNearOffers(data);
+  }, [id]);
+
+  useEffect(() => {
+    if (id && (offer === null || offer.id !== id)) {
+      fetchOffer();
+      fetchNearOffers();
+    }
+  });
+
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
+  }, [id]);
+
+  if (offerNotFound) {
+    return <NotFoundScreen />;
+  }
+
+  if (offer === null) {
+    return <LoadingScreen />;
+  }
+
   const { isPremium, title, rating, type, bedrooms, maxAdults, price, goods } =
     offer;
-  const nearPlaces = getNearOffers(offer.id);
 
   return (
     <div className="page">
@@ -75,13 +119,13 @@ function OfferScreen({ header }: OfferScreenProprs) {
                 </ul>
               </div>
               <OfferHost offer={offer} />
-              <ReviewsList reviews={reviews} />
+              <ReviewsList offerId={id} />
             </div>
           </div>
           <section className="offer__map map">
             <Map
               city={offer.city}
-              offers={[...nearPlaces, offer]}
+              offers={[...nearOffers, offer]}
               selectedOffer={offer}
             />
           </section>
@@ -91,7 +135,7 @@ function OfferScreen({ header }: OfferScreenProprs) {
             <h2 className="near-places__title">
               Other places in the neighbourhood
             </h2>
-            <PlacesList offers={nearPlaces} isNearPlacesList />
+            <PlacesList offers={nearOffers} isNearPlacesList />
           </section>
         </div>
       </main>

@@ -1,15 +1,40 @@
 import { useState, ChangeEvent, Fragment } from 'react';
+import { useParams } from 'react-router-dom';
+import { useAppSelector } from '../../hooks';
+import { api } from '../../store';
+import { APIRoute } from '../../const';
+import { AuthorizationStatus } from '../../const';
+import type { FormEvent } from 'react';
 
-function ReviewsForm() {
-  const [userRatings, setUserRatings] = useState([
-    { title: 'perfect', value: 5, checked: false },
-    { title: 'good', value: 4, checked: false },
-    { title: 'not bad', value: 3, checked: false },
-    { title: 'badly', value: 2, checked: false },
-    { title: 'terribly', value: 1, checked: false },
-  ]);
+type ReviewsFormProprs = {
+  newReviewHandler: () => Promise<void>;
+};
 
+const initialRatings = [
+  { title: 'perfect', value: 5, checked: false },
+  { title: 'good', value: 4, checked: false },
+  { title: 'not bad', value: 3, checked: false },
+  { title: 'badly', value: 2, checked: false },
+  { title: 'terribly', value: 1, checked: false },
+];
+
+function ReviewsForm({ newReviewHandler }: ReviewsFormProprs) {
+  const authorizationStatus = useAppSelector(
+    (state) => state.authorizationStatus,
+  );
+
+  const [userRatings, setUserRatings] = useState(initialRatings);
   const [userReview, setUserReview] = useState('');
+  const { id } = useParams();
+
+  if (authorizationStatus !== AuthorizationStatus.Auth) {
+    return;
+  }
+
+  const isSubmitEnabled =
+    userRatings.some((rating) => rating.checked) &&
+    userReview.length >= 50 &&
+    userReview.length <= 200;
 
   const handleRatingChange = (value: number) => {
     const newUserRatings = userRatings.map((rating) => ({
@@ -24,8 +49,30 @@ function ReviewsForm() {
     target: ChangeEvent<HTMLTextAreaElement>['target'],
   ) => setUserReview(target.value);
 
+  const sendComment = async (comment: string, rating: number) => {
+    await api.post(`${APIRoute.Comments}/${id}`, { comment, rating });
+  };
+
+  const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
+    evt.preventDefault();
+
+    const rating = userRatings.find((r) => r.checked);
+
+    if (userReview.length && rating) {
+      sendComment(userReview, rating.value);
+      setUserRatings(initialRatings);
+      setUserReview('');
+      newReviewHandler();
+    }
+  };
+
   return (
-    <form className="reviews__form form" action="#" method="post">
+    <form
+      className="reviews__form form"
+      action="#"
+      method="post"
+      onSubmit={handleSubmit}
+    >
       <label className="reviews__label form__label" htmlFor="review">
         Your review
       </label>
@@ -70,7 +117,7 @@ function ReviewsForm() {
         <button
           className="reviews__submit form__submit button"
           type="submit"
-          disabled
+          disabled={!isSubmitEnabled}
         >
           Submit
         </button>
