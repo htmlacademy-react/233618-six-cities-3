@@ -1,10 +1,11 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { NameSpace } from '../../const';
-import { fetchOffersAction } from '../api-actions';
+import { fetchOffersAction, fetchFavoritesOffersAction } from '../api-actions';
 import type { AppData } from '../../types/state';
 
 const initialState: AppData = {
   offers: [],
+  favoritesOffers: [],
   isOffersDataLoading: false,
   hasError: false,
 };
@@ -26,6 +27,9 @@ const appData = createSlice({
       .addCase(fetchOffersAction.rejected, (state) => {
         state.isOffersDataLoading = false;
         state.hasError = true;
+      })
+      .addCase(fetchFavoritesOffersAction.fulfilled, (state, action) => {
+        state.favoritesOffers = action.payload;
       });
   },
 });

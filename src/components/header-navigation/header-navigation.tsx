@@ -6,11 +6,13 @@ import {
   getAuthorizationStatus,
   getUser,
 } from '../../store/user-process/selectors';
+import { getFavoritesOffers } from '../../store/app-data/selectors';
 
 function HeaderNavigation() {
   const dispatch = useAppDispatch();
   const authorizationStatus = useAppSelector(getAuthorizationStatus);
   const user = useAppSelector(getUser);
+  const favoritesOffers = useAppSelector(getFavoritesOffers);
 
   return (
     <nav className="header__nav">
@@ -26,7 +28,9 @@ function HeaderNavigation() {
                 <span className="header__user-name user__name">
                   {user.email}
                 </span>
-                <span className="header__favorite-count">3</span>
+                <span className="header__favorite-count">
+                  {favoritesOffers.length}
+                </span>
               </Link>
             </li>
             <li className="header__nav-item">

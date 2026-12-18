@@ -4,7 +4,7 @@ import { redirectToRoute } from './action';
 import { saveToken, dropToken } from '../services/token';
 import { ApiRoute, AppRoute } from '../const';
 import type { AppDispatch, State } from '../types/state';
-import type { Offer } from '../types/offers';
+import type { Offer, FullOffer } from '../types/offers';
 import type { AuthData } from '../types/auth-data';
 import type { UserData } from '../types/user';
 
@@ -19,6 +19,35 @@ const fetchOffersAction = createAsyncThunk<
 >('data/fetchOffers', async (_arg, { extra: api }) => {
   const { data } = await api.get<Offer[]>(ApiRoute.OFFERS);
   return data;
+});
+
+const fetchFavoritesOffersAction = createAsyncThunk<
+  Offer[],
+  undefined,
+  {
+    dispatch: AppDispatch;
+    state: State;
+    extra: AxiosInstance;
+  }
+>('data/fetchFavoritesOffers', async (_arg, { extra: api }) => {
+  const { data } = await api.get<Offer[]>(ApiRoute.FAVORITE);
+  return data;
+});
+
+const toggleOfferIsFavoriteAction = createAsyncThunk<
+  void,
+  Offer | FullOffer,
+  {
+    dispatch: AppDispatch;
+    state: State;
+    extra: AxiosInstance;
+  }
+>('data/toggleOfferIsFavorite', async (offer, { dispatch, extra: api }) => {
+  await api.post<FullOffer>(
+    `${ApiRoute.FAVORITE}/${offer.id}/${Number(!offer.isFavorite)}`,
+  );
+  dispatch(fetchOffersAction());
+  dispatch(fetchFavoritesOffersAction());
 });
 
 const checkAuthAction = createAsyncThunk<
@@ -69,4 +98,11 @@ const logoutAction = createAsyncThunk<
   dropToken();
 });
 
-export { fetchOffersAction, checkAuthAction, loginAction, logoutAction };
+export {
+  fetchOffersAction,
+  fetchFavoritesOffersAction,
+  toggleOfferIsFavoriteAction,
+  checkAuthAction,
+  loginAction,
+  logoutAction,
+};

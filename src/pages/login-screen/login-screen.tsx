@@ -1,10 +1,15 @@
 import { useRef, FormEvent } from 'react';
 import { useAppDispatch } from '../../hooks';
 import { loginAction } from '../../store/api-actions';
+import { useAppSelector } from '../../hooks';
+import { Navigate } from 'react-router-dom';
+import { getAuthorizationStatus } from '../../store/user-process/selectors';
+import { AuthorizationStatus, AppRoute } from '../../const';
 
 function LoginScreen() {
   const loginRef = useRef<HTMLInputElement | null>(null);
   const passwordRef = useRef<HTMLInputElement | null>(null);
+  const authorizationStatus = useAppSelector(getAuthorizationStatus);
 
   const dispatch = useAppDispatch();
 
@@ -20,6 +25,10 @@ function LoginScreen() {
       );
     }
   };
+
+  if (authorizationStatus === AuthorizationStatus.AUTH) {
+    return <Navigate to={AppRoute.ROOT} />;
+  }
 
   return (
     <main className="page__main page__main--login">

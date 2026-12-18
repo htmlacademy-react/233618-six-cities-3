@@ -4,11 +4,16 @@ import { Provider } from 'react-redux';
 import { store } from './store';
 import App from './components/app/app';
 import { ToastContainer } from 'react-toastify';
-import { checkAuthAction, fetchOffersAction } from './store/api-actions';
+import {
+  checkAuthAction,
+  fetchOffersAction,
+  fetchFavoritesOffersAction,
+} from './store/api-actions';
 import 'leaflet/dist/leaflet.css';
 import 'react-toastify/dist/ReactToastify.css';
 
 store.dispatch(fetchOffersAction());
+store.dispatch(fetchFavoritesOffersAction());
 store.dispatch(checkAuthAction());
 
 const root = ReactDOM.createRoot(

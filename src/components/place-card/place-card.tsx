@@ -1,22 +1,35 @@
+import BookmarkButton from '../bookmark-button/bookmark-button';
 import { Offer } from '../../types/offers';
 import { Link } from 'react-router-dom';
 import { calcRatingPercent } from '../../utils/common';
+import cn from 'classnames';
 
 type PlaceCardProps = {
   offer: Offer;
-  onMouseEnter: () => void;
-  classNamePrefix: 'near-places' | 'cities';
+  onMouseEnter?: () => void;
+  classNamePrefix: 'near-places' | 'cities' | 'favorites';
 };
 
 function PlaceCard({ offer, onMouseEnter, classNamePrefix }: PlaceCardProps) {
-  const ratingPercent = calcRatingPercent(offer.rating);
+  const {
+    id,
+    previewImage,
+    title,
+    price,
+    type,
+    isFavorite,
+    isPremium,
+    rating,
+  } = offer;
+  const ratingPercent = calcRatingPercent(rating);
+  const isFavoriteCard = classNamePrefix === 'favorites';
 
   return (
     <article
       onMouseEnter={onMouseEnter}
       className={`${classNamePrefix}__card place-card`}
     >
-      {offer.isPremium && (
+      {isPremium && (
         <div className="place-card__mark">
           <span>Premium</span>
         </div>
@@ -24,28 +37,33 @@ function PlaceCard({ offer, onMouseEnter, classNamePrefix }: PlaceCardProps) {
       <div
         className={`${classNamePrefix}__image-wrapper place-card__image-wrapper`}
       >
-        <Link to={`/offer/${offer.id}`}>
+        <Link to={`/offer/${id}`}>
           <img
             className="place-card__image"
-            src={offer.previewImage}
-            width="260"
-            height="200"
-            alt={offer.title}
+            src={previewImage}
+            width={isFavoriteCard ? '150' : '260'}
+            height={isFavoriteCard ? '110' : '200'}
+            alt={title}
           />
         </Link>
       </div>
-      <div className="place-card__info">
+      <div
+        className={cn('place-card__info', {
+          'favorites__card-info': isFavoriteCard,
+        })}
+      >
         <div className="place-card__price-wrapper">
           <div className="place-card__price">
-            <b className="place-card__price-value">&euro;{offer.price}</b>
+            <b className="place-card__price-value">&euro;{price}</b>
             <span className="place-card__price-text">&#47;&nbsp;night</span>
           </div>
-          <button className="place-card__bookmark-button button" type="button">
-            <svg className="place-card__bookmark-icon" width="18" height="19">
-              <use xlinkHref="#icon-bookmark"></use>
-            </svg>
-            <span className="visually-hidden">To bookmarks</span>
-          </button>
+          <BookmarkButton
+            offer={offer}
+            isFavorite={isFavorite}
+            classNamePrefix={'place-card'}
+            iconWidth="18"
+            iconHeight="19"
+          />
         </div>
         <div className="place-card__rating rating">
           <div className="place-card__stars rating__stars">
@@ -54,9 +72,9 @@ function PlaceCard({ offer, onMouseEnter, classNamePrefix }: PlaceCardProps) {
           </div>
         </div>
         <h2 className="place-card__name">
-          <Link to={`/offer/${offer.id}`}>{offer.title}</Link>
+          <Link to={`/offer/${id}`}>{title}</Link>
         </h2>
-        <p className="place-card__type">{offer.type}</p>
+        <p className="place-card__type">{type}</p>
       </div>
     </article>
   );
