@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, memo } from 'react';
 import type { Review } from '../../types/reviews';
 import { api } from '../../store';
 import { ApiRoute } from '../../const';
@@ -9,7 +9,7 @@ type ReviewsListProps = {
   offerId: string | undefined;
 };
 
-function ReviewsList({ offerId }: ReviewsListProps) {
+function ReviewsListComponent({ offerId }: ReviewsListProps) {
   const [reviews, setReviews] = useState<Review[]>([]);
 
   const fetchReviews = useCallback(async () => {
@@ -38,5 +38,7 @@ function ReviewsList({ offerId }: ReviewsListProps) {
     </section>
   );
 }
+
+const ReviewsList = memo(ReviewsListComponent);
 
 export default ReviewsList;

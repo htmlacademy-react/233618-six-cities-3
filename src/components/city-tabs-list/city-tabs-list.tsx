@@ -1,3 +1,4 @@
+import { useCallback, MouseEvent, memo } from 'react';
 import { Link } from 'react-router-dom';
 import { useAppSelector, useAppDispatch } from '../../hooks';
 import { setCity, setSortingType } from '../../store/app-process/app-process';
@@ -7,14 +8,18 @@ import { CITIES } from '../../const';
 import type { City } from '../../types/offers';
 import cn from 'classnames';
 
-function CityTabsList() {
+function CityTabsListComponent() {
   const currentCity = useAppSelector(getCity);
   const dispatch = useAppDispatch();
 
-  const onTabClick = (city: City['name']) => {
-    dispatch(setCity(city));
-    dispatch(setSortingType(SortingTypes.POPULAR));
-  };
+  const tabClickHandler = useCallback(
+    (city: City['name']) => (event: MouseEvent<HTMLElement>) => {
+      event.preventDefault();
+      dispatch(setCity(city));
+      dispatch(setSortingType(SortingTypes.POPULAR));
+    },
+    [dispatch],
+  );
 
   return (
     <div className="tabs">
@@ -27,10 +32,7 @@ function CityTabsList() {
                   'tabs__item--active': city === currentCity,
                 })}
                 to="#"
-                onClick={(event) => {
-                  event.preventDefault();
-                  onTabClick(city);
-                }}
+                onClick={tabClickHandler(city)}
               >
                 <span>{city}</span>
               </Link>
@@ -41,5 +43,7 @@ function CityTabsList() {
     </div>
   );
 }
+
+const CityTabsList = memo(CityTabsListComponent);
 
 export default CityTabsList;

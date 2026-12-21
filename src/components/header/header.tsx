@@ -1,9 +1,10 @@
+import { memo } from 'react';
 import HeaderNavigation from '../header-navigation/header-navigation';
 import Logo from '../logo/logo';
 import { useLocation, matchPath } from 'react-router-dom';
 import { AppRoute } from '../../const';
 
-function Header() {
+function HeaderComponent() {
   const { pathname } = useLocation();
 
   return (
@@ -19,5 +20,7 @@ function Header() {
     </header>
   );
 }
+
+const Header = memo(HeaderComponent);
 
 export default Header;

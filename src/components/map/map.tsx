@@ -1,5 +1,5 @@
 import leaflet from 'leaflet';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, memo } from 'react';
 import useMap from '../../hooks/use-map';
 import type { City, Offer, FullOffer } from '../../types/offers';
 import { SRC_MARKER_DEFAULT, SRC_MARKER_CURRENT } from '../../const';
@@ -22,7 +22,7 @@ const currentCustomIcon = leaflet.icon({
   iconAnchor: [27, 39],
 });
 
-function Map({ city, offers, selectedOffer }: mapProps) {
+function MapComponent({ city, offers, selectedOffer }: mapProps) {
   const mapRef = useRef(null);
   const map = useMap(mapRef, city);
   const { latitude, longitude } = city.location;
@@ -52,5 +52,7 @@ function Map({ city, offers, selectedOffer }: mapProps) {
 
   return <div style={{ height: '579px' }} ref={mapRef}></div>;
 }
+
+const Map = memo(MapComponent);
 
 export default Map;

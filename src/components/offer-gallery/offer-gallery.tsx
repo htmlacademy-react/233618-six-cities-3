@@ -1,10 +1,11 @@
+import { memo } from 'react';
 import type { FullOffer } from '../../types/offers';
 
 type OfferGalleryProps = {
   offer: FullOffer;
 };
 
-function OfferGallery({ offer }: OfferGalleryProps) {
+function OfferGalleryComponent({ offer }: OfferGalleryProps) {
   return (
     <div className="offer__gallery-container container">
       <div className="offer__gallery">
@@ -21,5 +22,7 @@ function OfferGallery({ offer }: OfferGalleryProps) {
     </div>
   );
 }
+
+const OfferGallery = memo(OfferGalleryComponent);
 
 export default OfferGallery;

@@ -5,14 +5,15 @@ import OfferGallery from '../../components/offer-gallery/offer-gallery';
 import OfferHost from '../../components/offer-host/offer-host';
 import LoadingScreen from '../loading-screen/loading-screen';
 import NotFoundScreen from '../not-found-screen/not-found-screen';
+import BookmarkButton from '../../components/bookmark-button/bookmark-button';
 import { calcRatingPercent } from '../../utils/common';
 import { useParams } from 'react-router-dom';
 import { api } from '../../store';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, memo } from 'react';
 import { ApiRoute } from '../../const';
 import type { FullOffer, Offer } from '../../types/offers';
 
-function OfferScreen() {
+function OfferScreenComponent() {
   const { id } = useParams();
   const [offerNotFound, setOfferNotFound] = useState(false);
   const [offer, setOffer] = useState<FullOffer | null>(null);
@@ -39,7 +40,7 @@ function OfferScreen() {
       fetchOffer();
       fetchNearOffers();
     }
-  });
+  }, [id, offer]);
 
   useEffect(() => {
     window.scrollTo({
@@ -56,8 +57,17 @@ function OfferScreen() {
     return <LoadingScreen />;
   }
 
-  const { isPremium, title, rating, type, bedrooms, maxAdults, price, goods } =
-    offer;
+  const {
+    isPremium,
+    isFavorite,
+    title,
+    rating,
+    type,
+    bedrooms,
+    maxAdults,
+    price,
+    goods,
+  } = offer;
 
   return (
     <main className="page__main page__main--offer">
@@ -72,12 +82,13 @@ function OfferScreen() {
             )}
             <div className="offer__name-wrapper">
               <h1 className="offer__name">{title}</h1>
-              <button className="offer__bookmark-button button" type="button">
-                <svg className="offer__bookmark-icon" width="31" height="33">
-                  <use xlinkHref="#icon-bookmark"></use>
-                </svg>
-                <span className="visually-hidden">To bookmarks</span>
-              </button>
+              <BookmarkButton
+                offer={offer}
+                isFavorite={isFavorite}
+                classNamePrefix={'offer'}
+                iconWidth="31"
+                iconHeight="33"
+              />
             </div>
             <div className="offer__rating rating">
               <div className="offer__stars rating__stars">
@@ -134,5 +145,7 @@ function OfferScreen() {
     </main>
   );
 }
+
+const OfferScreen = memo(OfferScreenComponent);
 
 export default OfferScreen;

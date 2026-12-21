@@ -1,25 +1,37 @@
-import { useRef, FormEvent } from 'react';
+import { useRef, useCallback, FormEvent, memo } from 'react';
 import { useAppDispatch } from '../../hooks';
 import { loginAction } from '../../store/api-actions';
+import { useAppSelector } from '../../hooks';
+import { Navigate } from 'react-router-dom';
+import { getAuthorizationStatus } from '../../store/user-process/selectors';
+import { AuthorizationStatus, AppRoute } from '../../const';
 
-function LoginScreen() {
+function LoginScreenComponent() {
   const loginRef = useRef<HTMLInputElement | null>(null);
   const passwordRef = useRef<HTMLInputElement | null>(null);
+  const authorizationStatus = useAppSelector(getAuthorizationStatus);
 
   const dispatch = useAppDispatch();
 
-  const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
-    evt.preventDefault();
+  const handleSubmit = useCallback(
+    (evt: FormEvent<HTMLFormElement>) => {
+      evt.preventDefault();
 
-    if (loginRef.current !== null && passwordRef.current !== null) {
-      dispatch(
-        loginAction({
-          login: loginRef.current.value,
-          password: passwordRef.current.value,
-        }),
-      );
-    }
-  };
+      if (loginRef.current !== null && passwordRef.current !== null) {
+        dispatch(
+          loginAction({
+            login: loginRef.current.value,
+            password: passwordRef.current.value,
+          }),
+        );
+      }
+    },
+    [dispatch],
+  );
+
+  if (authorizationStatus === AuthorizationStatus.AUTH) {
+    return <Navigate to={AppRoute.ROOT} />;
+  }
 
   return (
     <main className="page__main page__main--login">
@@ -70,5 +82,7 @@ function LoginScreen() {
     </main>
   );
 }
+
+const LoginScreen = memo(LoginScreenComponent);
 
 export default LoginScreen;

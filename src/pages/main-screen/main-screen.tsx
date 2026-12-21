@@ -1,3 +1,4 @@
+import { useMemo, memo } from 'react';
 import CityTabsList from '../../components/city-tabs-list/city-tabs-list';
 import CitiesPlacesSection from '../../components/cities-places-section/cities-places-section';
 import CitiesNoPlacesSection from '../../components/cities-no-places-section/cities-no-places-section';
@@ -10,22 +11,26 @@ type MainScreenProprs = {
   offers: Offer[];
 };
 
-function MainScreen({ offers }: MainScreenProprs) {
+function MainScreenComponent({ offers }: MainScreenProprs) {
   const currentCity = useAppSelector(getCity);
   const currentCityOffers = offers.filter(
     (offer) => offer.city.name === currentCity,
   );
+
+  const containerClassName = useMemo(() => {
+    const className = cn('cities__places-container', 'container', {
+      'cities__places-container--empty': !currentCityOffers.length,
+    });
+
+    return className;
+  }, [currentCityOffers.length]);
 
   return (
     <main className="page__main page__main--index">
       <h1 className="visually-hidden">Cities</h1>
       <CityTabsList />
       <div className="cities">
-        <div
-          className={cn('cities__places-container', 'container', {
-            'cities__places-container--empty': !currentCityOffers.length,
-          })}
-        >
+        <div className={containerClassName}>
           {currentCityOffers.length ? (
             <CitiesPlacesSection
               offers={currentCityOffers}
@@ -39,5 +44,7 @@ function MainScreen({ offers }: MainScreenProprs) {
     </main>
   );
 }
+
+const MainScreen = memo(MainScreenComponent);
 
 export default MainScreen;

@@ -1,4 +1,4 @@
-import { useState, ChangeEvent, Fragment } from 'react';
+import { useState, useCallback, ChangeEvent, Fragment, memo } from 'react';
 import { useParams } from 'react-router-dom';
 import { useAppSelector } from '../../hooks';
 import { api } from '../../store';
@@ -19,12 +19,24 @@ const initialRatings = [
   { title: 'terribly', value: 1, checked: false },
 ];
 
-function ReviewsForm({ newReviewHandler }: ReviewsFormProprs) {
+function ReviewsFormComponent({ newReviewHandler }: ReviewsFormProprs) {
   const authorizationStatus = useAppSelector(getAuthorizationStatus);
 
   const [userRatings, setUserRatings] = useState(initialRatings);
   const [userReview, setUserReview] = useState('');
   const { id } = useParams();
+
+  const handleRatingChange = useCallback(
+    (value: number) => () => {
+      const newUserRatings = userRatings.map((rating) => ({
+        ...rating,
+        checked: rating.value === value,
+      }));
+
+      setUserRatings(newUserRatings);
+    },
+    [userRatings],
+  );
 
   if (authorizationStatus !== AuthorizationStatus.AUTH) {
     return;
@@ -34,15 +46,6 @@ function ReviewsForm({ newReviewHandler }: ReviewsFormProprs) {
     userRatings.some((rating) => rating.checked) &&
     userReview.length >= 50 &&
     userReview.length <= 200;
-
-  const handleRatingChange = (value: number) => {
-    const newUserRatings = userRatings.map((rating) => ({
-      ...rating,
-      checked: rating.value === value,
-    }));
-
-    setUserRatings(newUserRatings);
-  };
 
   const handleReviewChange = (
     target: ChangeEvent<HTMLTextAreaElement>['target'],
@@ -85,7 +88,7 @@ function ReviewsForm({ newReviewHandler }: ReviewsFormProprs) {
               id={`${value}-stars`}
               type="radio"
               checked={checked}
-              onChange={() => handleRatingChange(value)}
+              onChange={handleRatingChange(value)}
             />
             <label
               htmlFor={`${value}-stars`}
@@ -124,5 +127,7 @@ function ReviewsForm({ newReviewHandler }: ReviewsFormProprs) {
     </form>
   );
 }
+
+const ReviewsForm = memo(ReviewsFormComponent);
 
 export default ReviewsForm;

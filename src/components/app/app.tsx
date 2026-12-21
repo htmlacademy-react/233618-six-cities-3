@@ -46,7 +46,7 @@ function App() {
             path={AppRoute.FAVORITES}
             element={
               <PrivateRoute>
-                <FavoritesScreen offers={offersList} />
+                <FavoritesScreen />
               </PrivateRoute>
             }
           />

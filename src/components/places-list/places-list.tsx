@@ -1,4 +1,5 @@
 import PlaceCard from '../place-card/place-card';
+import { useCallback, useMemo, memo } from 'react';
 import type { Offer } from '../../types/offers';
 import cn from 'classnames';
 
@@ -8,39 +9,47 @@ type PlacesListProps = {
   isNearPlacesList: boolean;
 };
 
-function PlacesList({
+function PlacesListComponent({
   offers,
   onOfferHover,
   isNearPlacesList,
 }: PlacesListProps) {
-  const mouseEnterHandler = (offer: Offer) => {
-    if (isNearPlacesList || !onOfferHover) {
-      return;
-    }
+  const mouseEnterHandler = useCallback(
+    (offer: Offer) => {
+      if (isNearPlacesList || !onOfferHover) {
+        return;
+      }
 
-    onOfferHover(offer);
-  };
+      onOfferHover(offer);
+    },
+    [isNearPlacesList, onOfferHover],
+  );
 
   const prefix = isNearPlacesList ? 'near-places' : 'cities';
+  const conteinerClassName = useMemo(() => {
+    const className = cn(
+      'places__list',
+      { 'near-places__list': isNearPlacesList },
+      { 'cities__places-list tabs__content': !isNearPlacesList },
+    );
+
+    return className;
+  }, [isNearPlacesList]);
 
   return (
-    <div
-      className={cn(
-        'places__list',
-        { 'near-places__list': isNearPlacesList },
-        { 'cities__places-list tabs__content': !isNearPlacesList },
-      )}
-    >
+    <div className={conteinerClassName}>
       {offers.map((offer) => (
         <PlaceCard
           key={offer.id}
           offer={offer}
-          onMouseEnter={() => mouseEnterHandler(offer)}
+          onMouseEnter={mouseEnterHandler}
           classNamePrefix={prefix}
         />
       ))}
     </div>
   );
 }
+
+const PlacesList = memo(PlacesListComponent);
 
 export default PlacesList;

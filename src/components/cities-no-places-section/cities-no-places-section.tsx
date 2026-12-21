@@ -1,8 +1,10 @@
+import { memo } from 'react';
+
 type CitiesNoPlacesSectionProps = {
   city: string;
 };
 
-function CitiesNoPlacesSection({ city }: CitiesNoPlacesSectionProps) {
+function CitiesNoPlacesSectionComponent({ city }: CitiesNoPlacesSectionProps) {
   return (
     <>
       <section className="cities__no-places">
@@ -13,9 +15,13 @@ function CitiesNoPlacesSection({ city }: CitiesNoPlacesSectionProps) {
           </p>
         </div>
       </section>
-      <div className="cities__right-section"></div>
+      <div className="cities__right-section">
+        <section className="cities__map map"></section>
+      </div>
     </>
   );
 }
+
+const CitiesNoPlacesSection = memo(CitiesNoPlacesSectionComponent);
 
 export default CitiesNoPlacesSection;

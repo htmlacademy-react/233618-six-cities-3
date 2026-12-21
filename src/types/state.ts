@@ -11,6 +11,7 @@ type UserProcess = {
 
 type AppData = {
   offers: Offer[];
+  favoritesOffers: Offer[];
   isOffersDataLoading: boolean;
   hasError: boolean;
 };

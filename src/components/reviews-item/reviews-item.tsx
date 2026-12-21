@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Review } from '../../types/reviews';
 import { calcRatingPercent } from '../../utils/common';
 import dayjs from 'dayjs';
@@ -6,7 +7,7 @@ type ReviewsItemProps = {
   review: Review;
 };
 
-function ReviewsItem({ review }: ReviewsItemProps) {
+function ReviewsItemComponent({ review }: ReviewsItemProps) {
   const {
     comment,
     date,
@@ -48,4 +49,7 @@ function ReviewsItem({ review }: ReviewsItemProps) {
     </li>
   );
 }
+
+const ReviewsItem = memo(ReviewsItemComponent);
+
 export default ReviewsItem;

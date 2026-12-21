@@ -1,10 +1,11 @@
+import { memo } from 'react';
 import type { FullOffer } from '../../types/offers';
 
 type OfferHostProps = {
   offer: FullOffer;
 };
 
-function OfferHost({ offer }: OfferHostProps) {
+function OfferHostComponent({ offer }: OfferHostProps) {
   const {
     host: { isPro, name, avatarUrl },
     description,
@@ -32,5 +33,7 @@ function OfferHost({ offer }: OfferHostProps) {
     </div>
   );
 }
+
+const OfferHost = memo(OfferHostComponent);
 
 export default OfferHost;
