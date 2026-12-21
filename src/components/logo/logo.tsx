@@ -1,7 +1,8 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { AppRoute } from '../../const';
 
-function Logo() {
+function LogoComponent() {
   return (
     <Link
       className="header__logo-link header__logo-link--active"
@@ -17,5 +18,7 @@ function Logo() {
     </Link>
   );
 }
+
+const Logo = memo(LogoComponent);
 
 export default Logo;

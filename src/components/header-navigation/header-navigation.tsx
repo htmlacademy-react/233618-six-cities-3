@@ -1,3 +1,4 @@
+import { useCallback, memo, MouseEvent } from 'react';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { logoutAction } from '../../store/api-actions';
 import { Link } from 'react-router-dom';
@@ -8,11 +9,19 @@ import {
 } from '../../store/user-process/selectors';
 import { getFavoritesOffers } from '../../store/app-data/selectors';
 
-function HeaderNavigation() {
+function HeaderNavigationComponent() {
   const dispatch = useAppDispatch();
   const authorizationStatus = useAppSelector(getAuthorizationStatus);
   const user = useAppSelector(getUser);
   const favoritesOffers = useAppSelector(getFavoritesOffers);
+
+  const logoutClickHandler = useCallback(
+    (event: MouseEvent<HTMLAnchorElement>) => {
+      event.preventDefault();
+      dispatch(logoutAction());
+    },
+    [dispatch],
+  );
 
   return (
     <nav className="header__nav">
@@ -37,10 +46,7 @@ function HeaderNavigation() {
               <Link
                 className="header__nav-link"
                 to="#"
-                onClick={(evt) => {
-                  evt.preventDefault();
-                  dispatch(logoutAction());
-                }}
+                onClick={logoutClickHandler}
               >
                 <span className="header__signout">Sign out</span>
               </Link>
@@ -61,5 +67,7 @@ function HeaderNavigation() {
     </nav>
   );
 }
+
+const HeaderNavigation = memo(HeaderNavigationComponent);
 
 export default HeaderNavigation;

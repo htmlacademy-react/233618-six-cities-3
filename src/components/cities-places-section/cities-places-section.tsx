@@ -4,7 +4,7 @@ import PlacesList from '../places-list/places-list';
 import Map from '../map/map';
 import { Sorting } from '../../utils/sorting';
 import { useAppSelector } from '../../hooks';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, memo } from 'react';
 import { getSortingType } from '../../store/app-process/selectors';
 
 type CitiesPlacesSectionProps = {
@@ -12,7 +12,10 @@ type CitiesPlacesSectionProps = {
   city: string;
 };
 
-function CitiesPlacesSection({ offers, city }: CitiesPlacesSectionProps) {
+function CitiesPlacesSectionComponent({
+  offers,
+  city,
+}: CitiesPlacesSectionProps) {
   const [selectedOffer, setSelectedOffer] = useState({});
   const sortingType = useAppSelector(getSortingType);
   const sortedOffers = Sorting[sortingType]([...offers]);
@@ -48,5 +51,7 @@ function CitiesPlacesSection({ offers, city }: CitiesPlacesSectionProps) {
     </>
   );
 }
+
+const CitiesPlacesSection = memo(CitiesPlacesSectionComponent);
 
 export default CitiesPlacesSection;

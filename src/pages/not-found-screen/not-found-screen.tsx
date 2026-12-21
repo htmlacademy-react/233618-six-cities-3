@@ -1,7 +1,8 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { AppRoute } from '../../const';
 
-function NotFoundScreen() {
+function NotFoundScreenComponent() {
   return (
     <main className="page__main page__main--index">
       <div className="container">
@@ -13,5 +14,7 @@ function NotFoundScreen() {
     </main>
   );
 }
+
+const NotFoundScreen = memo(NotFoundScreenComponent);
 
 export default NotFoundScreen;

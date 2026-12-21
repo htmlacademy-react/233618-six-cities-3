@@ -1,3 +1,4 @@
+import { useCallback, memo } from 'react';
 import { useAppDispatch } from '../../hooks';
 import { toggleOfferIsFavoriteAction } from '../../store/api-actions';
 import cn from 'classnames';
@@ -11,7 +12,7 @@ type BookmarkButtonProps = {
   iconHeight: string;
 };
 
-function BookmarkButton({
+function BookmarkButtonComponent({
   offer,
   isFavorite,
   classNamePrefix,
@@ -22,11 +23,13 @@ function BookmarkButton({
   const className = `${classNamePrefix}__bookmark-button`;
   const classNameActive = `${classNamePrefix}__bookmark-button--active`;
 
+  const bookmarkButtonClickHandler = useCallback(() => {
+    dispatch(toggleOfferIsFavoriteAction(offer));
+  }, [dispatch, offer]);
+
   return (
     <button
-      onClick={() => {
-        dispatch(toggleOfferIsFavoriteAction(offer));
-      }}
+      onClick={bookmarkButtonClickHandler}
       className={cn({ [classNameActive]: isFavorite }, className, 'button')}
       type="button"
     >
@@ -43,5 +46,7 @@ function BookmarkButton({
     </button>
   );
 }
+
+const BookmarkButton = memo(BookmarkButtonComponent);
 
 export default BookmarkButton;

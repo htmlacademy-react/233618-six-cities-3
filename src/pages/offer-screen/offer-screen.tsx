@@ -9,11 +9,11 @@ import BookmarkButton from '../../components/bookmark-button/bookmark-button';
 import { calcRatingPercent } from '../../utils/common';
 import { useParams } from 'react-router-dom';
 import { api } from '../../store';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, memo } from 'react';
 import { ApiRoute } from '../../const';
 import type { FullOffer, Offer } from '../../types/offers';
 
-function OfferScreen() {
+function OfferScreenComponent() {
   const { id } = useParams();
   const [offerNotFound, setOfferNotFound] = useState(false);
   const [offer, setOffer] = useState<FullOffer | null>(null);
@@ -40,7 +40,7 @@ function OfferScreen() {
       fetchOffer();
       fetchNearOffers();
     }
-  });
+  }, [id, offer]);
 
   useEffect(() => {
     window.scrollTo({
@@ -145,5 +145,7 @@ function OfferScreen() {
     </main>
   );
 }
+
+const OfferScreen = memo(OfferScreenComponent);
 
 export default OfferScreen;

@@ -1,16 +1,21 @@
+import { memo } from 'react';
 import BookmarkButton from '../bookmark-button/bookmark-button';
-import { Offer } from '../../types/offers';
+import type { Offer } from '../../types/offers';
 import { Link } from 'react-router-dom';
 import { calcRatingPercent } from '../../utils/common';
 import cn from 'classnames';
 
 type PlaceCardProps = {
   offer: Offer;
-  onMouseEnter?: () => void;
+  onMouseEnter?: (offer: Offer) => void;
   classNamePrefix: 'near-places' | 'cities' | 'favorites';
 };
 
-function PlaceCard({ offer, onMouseEnter, classNamePrefix }: PlaceCardProps) {
+function PlaceCardComponent({
+  offer,
+  onMouseEnter,
+  classNamePrefix,
+}: PlaceCardProps) {
   const {
     id,
     previewImage,
@@ -24,9 +29,15 @@ function PlaceCard({ offer, onMouseEnter, classNamePrefix }: PlaceCardProps) {
   const ratingPercent = calcRatingPercent(rating);
   const isFavoriteCard = classNamePrefix === 'favorites';
 
+  const mouseEnterHandler = () => {
+    if (onMouseEnter) {
+      onMouseEnter(offer);
+    }
+  };
+
   return (
     <article
-      onMouseEnter={onMouseEnter}
+      onMouseEnter={mouseEnterHandler}
       className={`${classNamePrefix}__card place-card`}
     >
       {isPremium && (
@@ -79,5 +90,7 @@ function PlaceCard({ offer, onMouseEnter, classNamePrefix }: PlaceCardProps) {
     </article>
   );
 }
+
+const PlaceCard = memo(PlaceCardComponent);
 
 export default PlaceCard;

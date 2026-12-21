@@ -1,28 +1,33 @@
+import { useMemo, memo } from 'react';
 import PlaceCard from '../../components/place-card/place-card';
 import { useAppSelector } from '../../hooks';
 import { getFavoritesOffers } from '../../store/app-data/selectors';
 import cn from 'classnames';
 
-function FavoritesScreen() {
+function FavoritesScreenComponent() {
   const favoritesOffers = useAppSelector(getFavoritesOffers);
   const isEmpty = !favoritesOffers.length;
   const cities = [...new Set(favoritesOffers.map((offer) => offer.city.name))];
 
+  const classNames = useMemo(() => {
+    const mainClass = cn('page__main page__main--favorites', {
+      'page__main--favorites-empty': isEmpty,
+    });
+    const sectionClass = cn('favorites', { 'favorites--empty': isEmpty });
+    const headerClass = cn({
+      ['favorites__title']: !isEmpty,
+      ['visually-hidden']: isEmpty,
+    });
+
+    return { mainClass, sectionClass, headerClass };
+  }, [isEmpty]);
+
   return (
     <>
-      <main
-        className={cn('page__main page__main--favorites', {
-          'page__main--favorites-empty': isEmpty,
-        })}
-      >
+      <main className={classNames.mainClass}>
         <div className="page__favorites-container container">
-          <section className={cn('favorites', { 'favorites--empty': isEmpty })}>
-            <h1
-              className={cn({
-                ['favorites__title']: !isEmpty,
-                ['visually-hidden']: isEmpty,
-              })}
-            >
+          <section className={classNames.sectionClass}>
+            <h1 className={classNames.headerClass}>
               {isEmpty ? 'Favorites (empty)' : 'Saved listing'}
             </h1>
             {isEmpty ? (
@@ -76,5 +81,7 @@ function FavoritesScreen() {
     </>
   );
 }
+
+const FavoritesScreen = memo(FavoritesScreenComponent);
 
 export default FavoritesScreen;
