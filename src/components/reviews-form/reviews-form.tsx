@@ -6,9 +6,10 @@ import { ApiRoute } from '../../const';
 import { AuthorizationStatus } from '../../const';
 import { getAuthorizationStatus } from '../../store/user-process/selectors';
 import type { FormEvent } from 'react';
+import type { Review } from '../../types/reviews';
 
 type ReviewsFormProprs = {
-  newReviewHandler: () => Promise<void>;
+  newReviewHandler: (review: Review) => void;
 };
 
 const initialRatings = [
@@ -24,6 +25,7 @@ function ReviewsFormComponent({ newReviewHandler }: ReviewsFormProprs) {
 
   const [userRatings, setUserRatings] = useState(initialRatings);
   const [userReview, setUserReview] = useState('');
+  const [isFormDisabled, setIsFormDisabled] = useState(false);
   const { id } = useParams();
 
   const handleRatingChange = useCallback(
@@ -45,14 +47,27 @@ function ReviewsFormComponent({ newReviewHandler }: ReviewsFormProprs) {
   const isSubmitEnabled =
     userRatings.some((rating) => rating.checked) &&
     userReview.length >= 50 &&
-    userReview.length <= 200;
+    userReview.length <= 300;
 
   const handleReviewChange = (
     target: ChangeEvent<HTMLTextAreaElement>['target'],
   ) => setUserReview(target.value);
 
   const sendComment = async (comment: string, rating: number) => {
-    await api.post(`${ApiRoute.COMMENTS}/${id}`, { comment, rating });
+    try {
+      setIsFormDisabled(true);
+      const { data } = await api.post<Review>(`${ApiRoute.COMMENTS}/${id}`, {
+        comment,
+        rating,
+      });
+      setUserRatings(initialRatings);
+      setUserReview('');
+      newReviewHandler(data);
+    } catch {
+      // keep form values on error
+    } finally {
+      setIsFormDisabled(false);
+    }
   };
 
   const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
@@ -61,10 +76,7 @@ function ReviewsFormComponent({ newReviewHandler }: ReviewsFormProprs) {
     const rating = userRatings.find((r) => r.checked);
 
     if (userReview.length && rating) {
-      sendComment(userReview, rating.value);
-      setUserRatings(initialRatings);
-      setUserReview('');
-      newReviewHandler();
+      void sendComment(userReview, rating.value);
     }
   };
 
@@ -89,6 +101,7 @@ function ReviewsFormComponent({ newReviewHandler }: ReviewsFormProprs) {
               type="radio"
               checked={checked}
               onChange={handleRatingChange(value)}
+              disabled={isFormDisabled}
             />
             <label
               htmlFor={`${value}-stars`}
@@ -109,6 +122,7 @@ function ReviewsFormComponent({ newReviewHandler }: ReviewsFormProprs) {
         placeholder="Tell how was your stay, what you like and what can be improved"
         value={userReview}
         onChange={({ target }) => handleReviewChange(target)}
+        disabled={isFormDisabled}
       />
       <div className="reviews__button-wrapper">
         <p className="reviews__help">
@@ -119,7 +133,7 @@ function ReviewsFormComponent({ newReviewHandler }: ReviewsFormProprs) {
         <button
           className="reviews__submit form__submit button"
           type="submit"
-          disabled={!isSubmitEnabled}
+          disabled={!isSubmitEnabled || isFormDisabled}
         >
           Submit
         </button>

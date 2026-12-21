@@ -35,19 +35,18 @@ const fetchFavoritesOffersAction = createAsyncThunk<
 });
 
 const toggleOfferIsFavoriteAction = createAsyncThunk<
-  void,
+  FullOffer,
   Offer | FullOffer,
   {
     dispatch: AppDispatch;
     state: State;
     extra: AxiosInstance;
   }
->('data/toggleOfferIsFavorite', async (offer, { dispatch, extra: api }) => {
-  await api.post<FullOffer>(
+>('data/toggleOfferIsFavorite', async (offer, { extra: api }) => {
+  const { data } = await api.post<FullOffer>(
     `${ApiRoute.FAVORITE}/${offer.id}/${Number(!offer.isFavorite)}`,
   );
-  dispatch(fetchOffersAction());
-  dispatch(fetchFavoritesOffersAction());
+  return data;
 });
 
 const checkAuthAction = createAsyncThunk<
@@ -58,8 +57,9 @@ const checkAuthAction = createAsyncThunk<
     state: State;
     extra: AxiosInstance;
   }
->('user/checkAuth', async (_arg, { extra: api }) => {
+>('user/checkAuth', async (_arg, { dispatch, extra: api }) => {
   const { data } = await api.get<UserData>(ApiRoute.LOGIN);
+  dispatch(fetchFavoritesOffersAction());
   return data;
 });
 
@@ -80,6 +80,7 @@ const loginAction = createAsyncThunk<
     });
 
     saveToken(data.token);
+    dispatch(fetchFavoritesOffersAction());
     dispatch(redirectToRoute(AppRoute.ROOT));
     return data;
   },

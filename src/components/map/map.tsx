@@ -31,6 +31,8 @@ function MapComponent({ city, offers, selectedOffer }: mapProps) {
     if (map) {
       map.panTo([latitude, longitude]);
 
+      const markerLayer = leaflet.layerGroup().addTo(map);
+
       offers.forEach((offer) => {
         leaflet
           .marker(
@@ -45,8 +47,12 @@ function MapComponent({ city, offers, selectedOffer }: mapProps) {
                   : defaultCustomIcon,
             },
           )
-          .addTo(map);
+          .addTo(markerLayer);
       });
+
+      return () => {
+        map.removeLayer(markerLayer);
+      };
     }
   }, [map, offers, selectedOffer, latitude, longitude]);
 

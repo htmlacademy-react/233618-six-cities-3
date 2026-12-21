@@ -6,12 +6,14 @@ import cn from 'classnames';
 type PlacesListProps = {
   offers: Offer[];
   onOfferHover?: (offer: Offer) => void;
+  onOfferMouseLeave?: () => void;
   isNearPlacesList: boolean;
 };
 
 function PlacesListComponent({
   offers,
   onOfferHover,
+  onOfferMouseLeave,
   isNearPlacesList,
 }: PlacesListProps) {
   const mouseEnterHandler = useCallback(
@@ -43,6 +45,7 @@ function PlacesListComponent({
           key={offer.id}
           offer={offer}
           onMouseEnter={mouseEnterHandler}
+          onMouseleave={onOfferMouseLeave}
           classNamePrefix={prefix}
         />
       ))}

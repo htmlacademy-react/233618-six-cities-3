@@ -19,23 +19,27 @@ function CitiesPlacesSectionComponent({
   const [selectedOffer, setSelectedOffer] = useState({});
   const sortingType = useAppSelector(getSortingType);
   const sortedOffers = Sorting[sortingType]([...offers]);
+  const offersCount = offers.length;
 
   const onOfferHover = useCallback(
     (offer: Offer) => setSelectedOffer(offer),
     [],
   );
 
+  const onOfferMouseLeave = useCallback(() => setSelectedOffer({}), []);
+
   return (
     <>
       <section className="cities__places places">
         <h2 className="visually-hidden">Places</h2>
         <b className="places__found">
-          {offers.length} places to stay in {city}
+          {offersCount} place{offersCount > 1 ? 's' : ''} to stay in {city}
         </b>
         <PlacesSorting />
         <PlacesList
           offers={sortedOffers}
           onOfferHover={onOfferHover}
+          onOfferMouseLeave={onOfferMouseLeave}
           isNearPlacesList={false}
         />
       </section>

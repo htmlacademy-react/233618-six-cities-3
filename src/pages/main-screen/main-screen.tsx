@@ -17,20 +17,23 @@ function MainScreenComponent({ offers }: MainScreenProprs) {
     (offer) => offer.city.name === currentCity,
   );
 
-  const containerClassName = useMemo(() => {
-    const className = cn('cities__places-container', 'container', {
+  const classNames = useMemo(() => {
+    const containerClass = cn('cities__places-container', 'container', {
       'cities__places-container--empty': !currentCityOffers.length,
     });
+    const mainClass = cn('page__main page__main--index', {
+      'page__main--index-empty': !offers.length,
+    });
 
-    return className;
-  }, [currentCityOffers.length]);
+    return { containerClass, mainClass };
+  }, [offers.length, currentCityOffers.length]);
 
   return (
-    <main className="page__main page__main--index">
+    <main className={classNames.mainClass}>
       <h1 className="visually-hidden">Cities</h1>
       <CityTabsList />
       <div className="cities">
-        <div className={containerClassName}>
+        <div className={classNames.containerClass}>
           {currentCityOffers.length ? (
             <CitiesPlacesSection
               offers={currentCityOffers}
