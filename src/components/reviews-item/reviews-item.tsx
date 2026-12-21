@@ -43,7 +43,7 @@ function ReviewsItemComponent({ review }: ReviewsItemProps) {
           className="reviews__time"
           dateTime={dateTime.format('YYYY-MM-DD')}
         >
-          {dateTime.format('MMMM DD')}
+          {dateTime.format('MMMM YYYY')}
         </time>
       </div>
     </li>

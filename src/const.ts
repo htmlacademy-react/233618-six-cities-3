@@ -44,6 +44,9 @@ const SortingTypes = {
 
 const SRC_MARKER_DEFAULT = '../img/pin.svg';
 const SRC_MARKER_CURRENT = '../img/pin-active.svg';
+const NEAR_OFFERS_LIST_ITEMS_COUNT = 3;
+const OFFER_GALLERY_IMAGES_COUNT = 6;
+const OFFER_REVIEWS_LIST_ITEMS_COUNT = 10;
 
 export {
   AppRoute,
@@ -54,4 +57,7 @@ export {
   SRC_MARKER_CURRENT,
   SRC_MARKER_DEFAULT,
   SortingTypes,
+  NEAR_OFFERS_LIST_ITEMS_COUNT,
+  OFFER_GALLERY_IMAGES_COUNT,
+  OFFER_REVIEWS_LIST_ITEMS_COUNT,
 };

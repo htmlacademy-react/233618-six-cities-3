@@ -1,12 +1,14 @@
-import { useCallback, memo } from 'react';
-import { useAppDispatch } from '../../hooks';
+import { useCallback, useState, memo } from 'react';
+import { useAppDispatch, useAppSelector } from '../../hooks';
 import { toggleOfferIsFavoriteAction } from '../../store/api-actions';
+import { getAuthorizationStatus } from '../../store/user-process/selectors';
+import { AuthorizationStatus, AppRoute } from '../../const';
+import { redirectToRoute } from '../../store/action';
 import cn from 'classnames';
 import type { Offer, FullOffer } from '../../types/offers';
 
 type BookmarkButtonProps = {
   offer: Offer | FullOffer;
-  isFavorite: boolean;
   classNamePrefix: string;
   iconWidth: string;
   iconHeight: string;
@@ -14,18 +16,26 @@ type BookmarkButtonProps = {
 
 function BookmarkButtonComponent({
   offer,
-  isFavorite,
   classNamePrefix,
   iconWidth,
   iconHeight,
 }: BookmarkButtonProps) {
   const dispatch = useAppDispatch();
+  const authorizationStatus = useAppSelector(getAuthorizationStatus);
+  const [currentOffer, setCurrentOffer] = useState<Offer | FullOffer>(offer);
+  const { isFavorite } = currentOffer;
   const className = `${classNamePrefix}__bookmark-button`;
   const classNameActive = `${classNamePrefix}__bookmark-button--active`;
 
   const bookmarkButtonClickHandler = useCallback(() => {
-    dispatch(toggleOfferIsFavoriteAction(offer));
-  }, [dispatch, offer]);
+    if (authorizationStatus !== AuthorizationStatus.AUTH) {
+      dispatch(redirectToRoute(AppRoute.LOGIN));
+
+      return;
+    }
+    dispatch(toggleOfferIsFavoriteAction(currentOffer));
+    setCurrentOffer({ ...currentOffer, isFavorite: !currentOffer.isFavorite });
+  }, [dispatch, authorizationStatus, currentOffer]);
 
   return (
     <button

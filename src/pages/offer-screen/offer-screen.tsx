@@ -10,7 +10,7 @@ import { calcRatingPercent } from '../../utils/common';
 import { useParams } from 'react-router-dom';
 import { api } from '../../store';
 import { useState, useEffect, memo } from 'react';
-import { ApiRoute } from '../../const';
+import { ApiRoute, NEAR_OFFERS_LIST_ITEMS_COUNT } from '../../const';
 import type { FullOffer, Offer } from '../../types/offers';
 
 function OfferScreenComponent() {
@@ -33,7 +33,7 @@ function OfferScreenComponent() {
       const { data } = await api.get<Offer[]>(
         `${ApiRoute.OFFERS}/${id}/nearby`,
       );
-      setNearOffers(data);
+      setNearOffers(data.slice(0, NEAR_OFFERS_LIST_ITEMS_COUNT));
     };
 
     if (id && (offer === null || offer.id !== id)) {
@@ -57,17 +57,8 @@ function OfferScreenComponent() {
     return <LoadingScreen />;
   }
 
-  const {
-    isPremium,
-    isFavorite,
-    title,
-    rating,
-    type,
-    bedrooms,
-    maxAdults,
-    price,
-    goods,
-  } = offer;
+  const { isPremium, title, rating, type, bedrooms, maxAdults, price, goods } =
+    offer;
 
   return (
     <main className="page__main page__main--offer">
@@ -84,7 +75,6 @@ function OfferScreenComponent() {
               <h1 className="offer__name">{title}</h1>
               <BookmarkButton
                 offer={offer}
-                isFavorite={isFavorite}
                 classNamePrefix={'offer'}
                 iconWidth="31"
                 iconHeight="33"

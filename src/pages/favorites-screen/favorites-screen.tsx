@@ -51,7 +51,10 @@ function FavoritesScreenComponent() {
                     </div>
                     <div className="favorites__places">
                       {favoritesOffers
-                        .filter((offer) => offer.city.name === city)
+                        .filter(
+                          (offer) =>
+                            offer.city.name === city && offer.isFavorite,
+                        )
                         .map((offer) => (
                           <PlaceCard
                             key={offer.id}

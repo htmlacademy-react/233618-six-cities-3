@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, memo } from 'react';
 import type { Review } from '../../types/reviews';
 import { api } from '../../store';
-import { ApiRoute } from '../../const';
+import { ApiRoute, OFFER_REVIEWS_LIST_ITEMS_COUNT } from '../../const';
 import ReviewsForm from '../reviews-form/reviews-form';
 import ReviewsItem from '../reviews-item/reviews-item';
 
@@ -14,7 +14,10 @@ function ReviewsListComponent({ offerId }: ReviewsListProps) {
 
   const fetchReviews = useCallback(async () => {
     const { data } = await api.get<Review[]>(`${ApiRoute.COMMENTS}/${offerId}`);
-    setReviews(data);
+    const sorted = [...data].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+    );
+    setReviews(sorted);
   }, [offerId]);
 
   useEffect(() => {
@@ -23,6 +26,14 @@ function ReviewsListComponent({ offerId }: ReviewsListProps) {
     }
   }, [offerId, fetchReviews]);
 
+  const newReviewHandler = (newReview: Review) => {
+    setReviews((prev) =>
+      [newReview, ...prev].sort(
+        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+      ),
+    );
+  };
+
   return (
     <section className="offer__reviews reviews">
       <h2 className="reviews__title">
@@ -30,11 +41,11 @@ function ReviewsListComponent({ offerId }: ReviewsListProps) {
         <span className="reviews__amount">{reviews.length}</span>
       </h2>
       <ul className="reviews__list">
-        {reviews.map((review) => (
+        {reviews.slice(0, OFFER_REVIEWS_LIST_ITEMS_COUNT).map((review) => (
           <ReviewsItem key={review.id} review={review} />
         ))}
       </ul>
-      <ReviewsForm newReviewHandler={fetchReviews} />
+      <ReviewsForm newReviewHandler={newReviewHandler} />
     </section>
   );
 }

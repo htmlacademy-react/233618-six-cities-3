@@ -1,6 +1,11 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { NameSpace } from '../../const';
-import { fetchOffersAction, fetchFavoritesOffersAction } from '../api-actions';
+import {
+  fetchOffersAction,
+  fetchFavoritesOffersAction,
+  toggleOfferIsFavoriteAction,
+  logoutAction,
+} from '../api-actions';
 import type { AppData } from '../../types/state';
 
 const initialState: AppData = {
@@ -30,6 +35,31 @@ const appData = createSlice({
       })
       .addCase(fetchFavoritesOffersAction.fulfilled, (state, action) => {
         state.favoritesOffers = action.payload;
+      })
+      .addCase(toggleOfferIsFavoriteAction.fulfilled, (state, action) => {
+        const { id, isFavorite } = action.payload;
+        const targetOffer = state.offers.find((offer) => offer.id === id);
+        if (targetOffer) {
+          targetOffer.isFavorite = isFavorite;
+        }
+        if (isFavorite) {
+          if (
+            targetOffer &&
+            !state.favoritesOffers.some((offer) => offer.id === id)
+          ) {
+            state.favoritesOffers.push(targetOffer);
+          }
+        } else {
+          state.favoritesOffers = state.favoritesOffers.filter(
+            (offer) => offer.id !== id,
+          );
+        }
+      })
+      .addCase(logoutAction.fulfilled, (state) => {
+        state.favoritesOffers = [];
+        state.offers.forEach((offer) => {
+          offer.isFavorite = false;
+        });
       });
   },
 });

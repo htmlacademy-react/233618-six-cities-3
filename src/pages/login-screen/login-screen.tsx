@@ -2,14 +2,17 @@ import { useRef, useCallback, FormEvent, memo } from 'react';
 import { useAppDispatch } from '../../hooks';
 import { loginAction } from '../../store/api-actions';
 import { useAppSelector } from '../../hooks';
-import { Navigate } from 'react-router-dom';
+import { Navigate, Link } from 'react-router-dom';
 import { getAuthorizationStatus } from '../../store/user-process/selectors';
-import { AuthorizationStatus, AppRoute } from '../../const';
+import { AuthorizationStatus, AppRoute, CITIES } from '../../const';
+import { setCity } from '../../store/app-process/app-process';
+import { getRandomElement } from '../../utils/common';
 
 function LoginScreenComponent() {
   const loginRef = useRef<HTMLInputElement | null>(null);
   const passwordRef = useRef<HTMLInputElement | null>(null);
   const authorizationStatus = useAppSelector(getAuthorizationStatus);
+  const randomCity = getRandomElement(CITIES);
 
   const dispatch = useAppDispatch();
 
@@ -17,7 +20,11 @@ function LoginScreenComponent() {
     (evt: FormEvent<HTMLFormElement>) => {
       evt.preventDefault();
 
-      if (loginRef.current !== null && passwordRef.current !== null) {
+      if (
+        loginRef.current !== null &&
+        passwordRef.current !== null &&
+        passwordRef.current.value.length > 1
+      ) {
         dispatch(
           loginAction({
             login: loginRef.current.value,
@@ -28,6 +35,12 @@ function LoginScreenComponent() {
     },
     [dispatch],
   );
+
+  const onRandomCityClick = useCallback(() => {
+    if (randomCity) {
+      dispatch(setCity(randomCity));
+    }
+  }, [dispatch, randomCity]);
 
   if (authorizationStatus === AuthorizationStatus.AUTH) {
     return <Navigate to={AppRoute.ROOT} />;
@@ -73,9 +86,15 @@ function LoginScreenComponent() {
         </section>
         <section className="locations locations--login locations--current">
           <div className="locations__item">
-            <a className="locations__item-link" href="#">
-              <span>Amsterdam</span>
-            </a>
+            {randomCity && (
+              <Link
+                className="locations__item-link"
+                to={AppRoute.ROOT}
+                onClick={onRandomCityClick}
+              >
+                <span>{randomCity}</span>
+              </Link>
+            )}
           </div>
         </section>
       </div>

@@ -8,24 +8,17 @@ import cn from 'classnames';
 type PlaceCardProps = {
   offer: Offer;
   onMouseEnter?: (offer: Offer) => void;
+  onMouseleave?: () => void;
   classNamePrefix: 'near-places' | 'cities' | 'favorites';
 };
 
 function PlaceCardComponent({
   offer,
   onMouseEnter,
+  onMouseleave,
   classNamePrefix,
 }: PlaceCardProps) {
-  const {
-    id,
-    previewImage,
-    title,
-    price,
-    type,
-    isFavorite,
-    isPremium,
-    rating,
-  } = offer;
+  const { id, previewImage, title, price, type, isPremium, rating } = offer;
   const ratingPercent = calcRatingPercent(rating);
   const isFavoriteCard = classNamePrefix === 'favorites';
 
@@ -38,6 +31,7 @@ function PlaceCardComponent({
   return (
     <article
       onMouseEnter={mouseEnterHandler}
+      onMouseLeave={onMouseleave}
       className={`${classNamePrefix}__card place-card`}
     >
       {isPremium && (
@@ -70,7 +64,6 @@ function PlaceCardComponent({
           </div>
           <BookmarkButton
             offer={offer}
-            isFavorite={isFavorite}
             classNamePrefix={'place-card'}
             iconWidth="18"
             iconHeight="19"
