@@ -9,6 +9,8 @@ import BookmarkButton from '../../components/bookmark-button/bookmark-button';
 import { calcRatingPercent } from '../../utils/common';
 import { useParams } from 'react-router-dom';
 import { api } from '../../store';
+import axios from 'axios';
+import { toast } from 'react-toastify';
 import { useState, useEffect, memo } from 'react';
 import { ApiRoute, NEAR_OFFERS_LIST_ITEMS_COUNT } from '../../const';
 import type { FullOffer, Offer } from '../../types/offers';
@@ -20,27 +22,48 @@ function OfferScreenComponent() {
   const [nearOffers, setNearOffers] = useState<Offer[]>([]);
 
   useEffect(() => {
+    if (!id) {
+      return;
+    }
+
+    const controller = new AbortController();
+
     const fetchOffer = async () => {
       try {
-        const { data } = await api.get<FullOffer>(`${ApiRoute.OFFERS}/${id}`);
+        const { data } = await api.get<FullOffer>(`${ApiRoute.OFFERS}/${id}`, {
+          signal: controller.signal,
+        });
         setOffer(data);
-      } catch {
+      } catch (err) {
+        if (axios.isCancel(err)) {
+          return;
+        }
+
         setOfferNotFound(true);
       }
     };
 
     const fetchNearOffers = async () => {
-      const { data } = await api.get<Offer[]>(
-        `${ApiRoute.OFFERS}/${id}/nearby`,
-      );
-      setNearOffers(data.slice(0, NEAR_OFFERS_LIST_ITEMS_COUNT));
+      try {
+        const { data } = await api.get<Offer[]>(
+          `${ApiRoute.OFFERS}/${id}/nearby`,
+          { signal: controller.signal },
+        );
+        setNearOffers(data.slice(0, NEAR_OFFERS_LIST_ITEMS_COUNT));
+      } catch (err) {
+        if (!axios.isCancel(err)) {
+          toast.warn('Failed to load nearby offers');
+        }
+      }
     };
 
-    if (id && (offer === null || offer.id !== id)) {
-      fetchOffer();
-      fetchNearOffers();
-    }
-  }, [id, offer]);
+    fetchOffer();
+    fetchNearOffers();
+
+    return () => {
+      controller.abort();
+    };
+  }, [id]);
 
   useEffect(() => {
     window.scrollTo({
