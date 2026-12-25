@@ -1,5 +1,16 @@
-import type { Offer } from '../types/offers';
+import type { Offer, FullOffer } from '../types/offers';
+import type { Review } from '../types/reviews';
 import type { UserData } from '../types/user';
+import { ThunkDispatch } from 'redux-thunk';
+import type { State } from '../types/state';
+import { createApi } from '../services/api';
+import { Action } from 'redux';
+
+type AppThunkDispatch = ThunkDispatch<
+  State,
+  ReturnType<typeof createApi>,
+  Action
+>;
 
 const makeFakeUser = (): UserData => ({
   name: 'User',
@@ -33,4 +44,44 @@ const makeFakeOffer = (): Offer => ({
   rating: 1.3,
 });
 
-export { makeFakeUser, makeFakeOffer };
+const makeFakeFullOffer = (): FullOffer => {
+  const { previewImage, ...offer } = makeFakeOffer();
+
+  return {
+    ...offer,
+    description: 'A quiet cozy and picturesque place',
+    images: [previewImage],
+    goods: ['Wi-Fi', 'Kitchen'],
+    host: {
+      name: 'Angelina',
+      avatarUrl: 'https://mock.com/user/1.jpg',
+      isPro: true,
+    },
+    bedrooms: 3,
+    maxAdults: 4,
+  };
+};
+
+const makeFakeReview = (): Review => ({
+  id: 'b67ddfd5-b953-4a30-8c8d-bd083cd6b62a',
+  comment: 'A great place to stay for a few days',
+  date: '2024-05-15T12:00:00.000Z',
+  rating: 4,
+  user: {
+    name: 'Oliver',
+    avatarUrl: 'https://mock.com/user/2.jpg',
+    isPro: false,
+  },
+});
+
+const extractActionsTypes = (actions: Action<string>[]) =>
+  actions.map(({ type }) => type);
+
+export {
+  makeFakeUser,
+  makeFakeOffer,
+  makeFakeFullOffer,
+  makeFakeReview,
+  extractActionsTypes,
+};
+export type { AppThunkDispatch };

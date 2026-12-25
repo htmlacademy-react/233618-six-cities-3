@@ -7,11 +7,7 @@ import axios, {
 import { StatusCodes } from 'http-status-codes';
 import { getToken } from './token';
 import { toast } from 'react-toastify';
-
-type DetailMessageType = {
-  type: string;
-  message: string;
-};
+import type { DetailMessageType } from '../types/error-message';
 
 const StatusCodeMapping: Record<number, boolean> = {
   [StatusCodes.BAD_REQUEST]: true,

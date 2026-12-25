@@ -5,8 +5,11 @@ import { api } from '../../store';
 import { ApiRoute } from '../../const';
 import { AuthorizationStatus } from '../../const';
 import { getAuthorizationStatus } from '../../store/user-process/selectors';
+import { isAxiosError } from 'axios';
+import { toast } from 'react-toastify';
 import type { FormEvent } from 'react';
 import type { Review } from '../../types/reviews';
+import type { DetailMessageType } from '../../types/error-message';
 
 type ReviewsFormProprs = {
   newReviewHandler: (review: Review) => void;
@@ -63,8 +66,10 @@ function ReviewsFormComponent({ newReviewHandler }: ReviewsFormProprs) {
       setUserRatings(initialRatings);
       setUserReview('');
       newReviewHandler(data);
-    } catch {
-      // keep form values on error
+    } catch (err) {
+      if (isAxiosError<DetailMessageType>(err)) {
+        toast.warn(err.response?.data.message ?? 'Failed to send review');
+      }
     } finally {
       setIsFormDisabled(false);
     }

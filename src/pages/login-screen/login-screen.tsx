@@ -8,6 +8,8 @@ import { AuthorizationStatus, AppRoute, CITIES } from '../../const';
 import { setCity } from '../../store/app-process/app-process';
 import { getRandomElement } from '../../utils/common';
 
+const PASSWORD_REGEX = /^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z\d]+$/;
+
 function LoginScreenComponent() {
   const loginRef = useRef<HTMLInputElement | null>(null);
   const passwordRef = useRef<HTMLInputElement | null>(null);
@@ -23,7 +25,8 @@ function LoginScreenComponent() {
       if (
         loginRef.current !== null &&
         passwordRef.current !== null &&
-        passwordRef.current.value.length > 1
+        passwordRef.current.value.length > 1 &&
+        passwordRef.current.value.match(PASSWORD_REGEX)
       ) {
         dispatch(
           loginAction({
@@ -60,6 +63,7 @@ function LoginScreenComponent() {
             <div className="login__input-wrapper form__input-wrapper">
               <label className="visually-hidden">E-mail</label>
               <input
+                data-testid="login-input"
                 ref={loginRef}
                 className="login__input form__input"
                 type="email"
@@ -71,6 +75,7 @@ function LoginScreenComponent() {
             <div className="login__input-wrapper form__input-wrapper">
               <label className="visually-hidden">Password</label>
               <input
+                data-testid="password-input"
                 ref={passwordRef}
                 className="login__input form__input"
                 type="password"
