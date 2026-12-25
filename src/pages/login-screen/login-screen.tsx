@@ -63,6 +63,7 @@ function LoginScreenComponent() {
             <div className="login__input-wrapper form__input-wrapper">
               <label className="visually-hidden">E-mail</label>
               <input
+                data-testid="login-input"
                 ref={loginRef}
                 className="login__input form__input"
                 type="email"
@@ -74,6 +75,7 @@ function LoginScreenComponent() {
             <div className="login__input-wrapper form__input-wrapper">
               <label className="visually-hidden">Password</label>
               <input
+                data-testid="password-input"
                 ref={passwordRef}
                 className="login__input form__input"
                 type="password"
